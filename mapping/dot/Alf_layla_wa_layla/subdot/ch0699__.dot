@@ -574,3 +574,33 @@ ch0793 [label="第793夜",fillcolor="#586E75"
     ,URL="https://youtu.be/sth0ScqunTk#"];
     ch0793a [label="母子诉衷 桑陈白赫拉姆装驼皮弃山顶 跳海入云山宫 仇自投网 娶公主归 母喜 劝迁巴格达 召驼雇舟 十日乃至 十万第纳尔购相宅 三年生二子 桑思云山 密嘱藏羽衣 勿令妻出户凭窗"];
     {ch0793,ch0792a}->ch0793a;
+
+ch0793->ch0794;
+ch0794 [label="第794夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/ZgQRNti9OMo#"];
+    ch0794a [label="桑至云山宴饮三月 妻求澡堂 宫女图赫珐窥其艳 归告王后祖贝黛"];
+    {ch0794,ch0793a}->ch0794a;
+
+ch0794->ch0795;
+ch0795 [label="第795夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/D80t9cfjfJk#"];
+    ch0795a [label="后怒遣迈斯鲁尔召婆媳入宫 见妻艳 妻称羽衣藏库 后搜钥匙遣取箱"];
+    {ch0795,ch0794a}->ch0795a;
+
+ch0795->ch0796;
+ch0796 [label="第796夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/Fs4iXGxFDcI#"];
+    ch0796a [label="迈斯鲁尔取羽衣 妻披衣抱二子化大鸟 吟诗辞婆母 飞瓦格岛 母恸哭"];
+    {ch0796,ch0795a}->ch0796a;
+
+ch0796->ch0797;
+ch0797 [label="第797夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/t_KjPjIEsxg#"];
+    ch0797a [label="七公主赠金送别各吟诗 桑归见母枯 妻儿杳 箱空 拔剑逼母 始知飞瓦格岛"];
+    {ch0797,ch0796a}->ch0797a;
+
+ch0797->ch0798;
+ch0798 [label="第798夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/n3h3fSA3ets#"];
+    ch0798a [label="桑闻妻语昏厥 五日不食 哭吟一月 复携宝三赴云山 公主劝寻瓦格岛"];
+    {ch0798,ch0797a}->ch0798a;
