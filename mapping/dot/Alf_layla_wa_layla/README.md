@@ -45,6 +45,20 @@ uv run invoke playlist --force             # 忽略缓存强制重抓
 `playlist` 是幂等的：已有 `URL=` 的夜号节点一律跳过，只给缺 URL 的节点追加
 `,URL="https://youtu.be/<id>"`；同一夜重复视频取首次出现。
 
+### 一键发布
+
+```sh
+./publish.sh          # 构建三张图 → 暂存到 publish/ → wrangler deploy → 线上 md5 校验
+```
+
+依赖 `dot`/`twopi`/`sfdp`、`uv`、`npx`；凭据取 `$CLOUDFLARE_API_TOKEN`，
+缺省回落到 `~/.cloudflare/cf10la-deploy.token`。wrangler 配置在
+`~/.config/1001-zoomquiet-io/wrangler.jsonc`，发布目标 <https://1001.zoomquiet.io/>。
+
+可用环境变量覆盖：`ASSET_DIR`（资产目录，默认仓内 `publish/`）、
+`WRANGLER_CONFIG`、`TOKEN_FILE`、`SITE`。资产目录若落在仓内，脚本会先确认
+其已被 `.gitignore` 覆盖，否则直接报错退出。
+
 ### 数据源
 
 * 频道（主数据源）：`https://www.youtube.com/@Chaos42DAMA/videos`
@@ -63,6 +77,7 @@ uv run invoke playlist --force             # 忽略缓存强制重抓
 | `_jpg/` | 否（见 `.gitignore`） | `index.svg.html` 等导出产物 |
 | `.venv/` | 否 | 本地虚拟环境，由 `uv run` 自动创建 |
 | `uv.lock` | 是 | 依赖锁，保证换主机后 `uv run` 装到同一套版本 |
+| `publish/` | 否（见 `.gitignore`） | 待发布的 `index.html` / `index.twopi.html` / `index.sfdp.html` |
 
 缓存存在且未指定 `--latest` 时直接复用；`--force` 或 `--latest N` 会重新抓取并与旧缓存
 合并（旧条目优先，仅补充未见过的视频 ID），因此增量抓取不会丢掉历史夜号映射。
