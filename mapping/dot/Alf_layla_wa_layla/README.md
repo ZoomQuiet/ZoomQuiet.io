@@ -48,7 +48,9 @@ uv run invoke playlist --force             # 忽略缓存强制重抓
 ### 一键发布
 
 ```sh
-./publish.sh          # 构建三张图 → 暂存到 publish/ → wrangler deploy → 线上 md5 校验
+./publish.sh              # 构建三张图 → 暂存到 publish/ → wrangler deploy → 线上 md5 校验
+./publish.sh --dry-run    # 只构建 + 暂存 + 预览将要部署的差异, 不发布
+./publish.sh --help       # 用法
 ```
 
 依赖 `dot`/`twopi`/`sfdp`、`uv`、`npx`；凭据取 `$CLOUDFLARE_API_TOKEN`，
@@ -58,6 +60,9 @@ uv run invoke playlist --force             # 忽略缓存强制重抓
 可用环境变量覆盖：`ASSET_DIR`（资产目录，默认仓内 `publish/`）、
 `WRANGLER_CONFIG`、`TOKEN_FILE`、`SITE`。资产目录若落在仓内，脚本会先确认
 其已被 `.gitignore` 覆盖，否则直接报错退出。
+
+`--dry-run` 只做「构建 → 暂存 → 与线上比 md5」，跳过 `wrangler deploy`；
+且不要求 `npx` 与 wrangler 配置存在，可在无凭据环境试跑。
 
 ### 数据源
 
