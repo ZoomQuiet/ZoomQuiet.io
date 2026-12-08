@@ -142,11 +142,25 @@ def _fetch(c, url, latest):
     return _videos
 
 
-def _load_cache(path):
+def _read_cache(path):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as _f:
-            return json.load(_f).get("videos", [])
-    return []
+            return json.load(_f)
+    return {}
+
+
+def _cache_stale(meta, max_age):
+    """缺少 fetched_at 或超过 max_age 天视为过期; max_age<=0 表示总是过期"""
+    if max_age <= 0:
+        return True
+    _ts = meta.get("fetched_at")
+    if not _ts:
+        return True
+    try:
+        _at = datetime.fromisoformat(_ts)
+    except ValueError:
+        return True
+    return (datetime.now(timezone.utc) - _at).days >= max_age
 
 
 def _save_cache(path, url, videos):
@@ -215,17 +229,25 @@ def _backfill(c, night_map):
 
 
 @task
-def playlist(c, latest=0, force=False):
-    """抓取频道/播放列表, 回填夜号节点 URL, 再重新生成图谱"""
+def playlist(c, latest=0, force=False, max_age=7):
+    """抓取频道/播放列表, 回填夜号节点 URL, 再重新生成图谱
+
+    max_age: 缓存新鲜度(天); 超过即自动重抓, 0 表示总是重抓
+    """
     _channel = os.path.join("logs", "channel.json")
     _playlist = os.path.join("logs", "playlist.json")
 
-    _old_ch = _load_cache(_channel)
-    _old_pl = _load_cache(_playlist)
-    # 已存在且未指定 --latest 时复用缓存; --force 或 --latest 时重抓(合并旧缓存)
-    _need = force or latest > 0 or not _old_ch or not _old_pl
+    _meta_ch = _read_cache(_channel)
+    _meta_pl = _read_cache(_playlist)
+    _old_ch = _meta_ch.get("videos", [])
+    _old_pl = _meta_pl.get("videos", [])
+    # 已存在且未指定 --latest 时复用缓存; --force/--latest/缓存过期时重抓(合并旧缓存)
+    _stale = _cache_stale(_meta_ch, max_age) or _cache_stale(_meta_pl, max_age)
+    _need = force or latest > 0 or not _old_ch or not _old_pl or _stale
 
     if _need:
+        if _stale and not force and latest <= 0:
+            print(f"... cache older than {max_age}d, re-fetch")
         _new_ch = _fetch(c, CHANNEL_URL, latest)
         _new_pl = _fetch(c, PLAYLIST_URL, latest)
     else:
