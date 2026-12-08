@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # 一键发布 1001 夜导图到 Cloudflare Workers Assets (1001.zoomquiet.io)
 #
-#   ./publish.sh              # 构建三张图 → 暂存到资产目录 → wrangler deploy → 线上校验
-#   ./publish.sh --dry-run    # 只构建 + 暂存 + 预览将要部署的差异, 不发布
-#   ./publish.sh --help       # 用法
+#   ./publish.sh                    # 构建三张图 → 暂存到资产目录 → wrangler deploy → 线上校验
+#   ./publish.sh --dry-run          # 只构建 + 暂存 + 预览将要部署的差异, 不发布
+#   ./publish.sh --assets-dir PATH  # 覆盖资产目录 (优先于 ASSET_DIR)
+#   ./publish.sh --help             # 用法
 #
 # 环境变量: ASSET_DIR(资产目录, 默认 $XDG_DATA_HOME/1001-zoomquiet-io/assets, 必须在仓库外)、
 #           WRANGLER_CONFIG、TOKEN_FILE、SITE
@@ -22,7 +23,7 @@ SITE="${SITE:-https://1001.zoomquiet.io}"
 
 DRY_RUN=0
 usage() {
-  sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -30,6 +31,12 @@ while [ $# -gt 0 ]; do
   case "$1" in
     -n|--dry-run) DRY_RUN=1 ;;
     -h|--help) usage ;;
+    --assets-dir)
+      [ -n "${2:-}" ] || { echo "--assets-dir 需要路径" >&2; exit 2; }
+      ASSET_DIR="$2"; shift ;;
+    --assets-dir=*)
+      ASSET_DIR="${1#*=}"
+      [ -n "$ASSET_DIR" ] || { echo "--assets-dir 需要路径" >&2; exit 2; } ;;
     *) echo "未知参数: $1 (试试 --help)" >&2; exit 2 ;;
   esac
   shift

@@ -40,6 +40,7 @@ uv run invoke exp                          # 合并 subdot/*.dot -> ns1001.dot �
 uv run invoke playlist                     # 全量抓取并回填缺失 URL，再重新生成
 uv run invoke playlist --latest 10         # 只对比最新 10 条（增量校验用）
 uv run invoke playlist --force             # 忽略缓存强制重抓
+uv run invoke playlist --max-age 3         # 缓存超过 3 天才重抓（默认 7 天）
 ```
 
 `playlist` 是幂等的：已有 `URL=` 的夜号节点一律跳过，只给缺 URL 的节点追加
@@ -48,9 +49,10 @@ uv run invoke playlist --force             # 忽略缓存强制重抓
 ### 一键发布
 
 ```sh
-./publish.sh              # 构建三张图 → 暂存到资产目录 → wrangler deploy → 线上 md5 校验
-./publish.sh --dry-run    # 只构建 + 暂存 + 预览将要部署的差异, 不发布
-./publish.sh --help       # 用法
+./publish.sh                    # 构建三张图 → 暂存到资产目录 → wrangler deploy → 线上 md5 校验
+./publish.sh --dry-run          # 只构建 + 暂存 + 预览将要部署的差异, 不发布
+./publish.sh --assets-dir PATH  # 覆盖资产目录（优先于 ASSET_DIR）
+./publish.sh --help             # 用法
 ```
 
 依赖 `dot`/`twopi`/`sfdp`、`uv`、`npx`；凭据取 `$CLOUDFLARE_API_TOKEN`，
@@ -61,6 +63,7 @@ uv run invoke playlist --force             # 忽略缓存强制重抓
 即 `~/.local/share/1001-zoomquiet-io/assets`）、`WRANGLER_CONFIG`、`TOKEN_FILE`、`SITE`。
 资产目录**必须在仓库外**（落在仓内直接报错），且 `WRANGLER_CONFIG` 的
 `assets.directory` 必须与 `ASSET_DIR` 一致，否则拒绝发布。
+资产目录也可用 `--assets-dir PATH` 显式覆盖（等价 `ASSET_DIR=PATH`，参数优先）。
 
 `--dry-run` 只做「构建 → 暂存 → 与线上比 md5」，跳过 `wrangler deploy`；
 且不要求 `npx` 与 wrangler 配置存在，可在无凭据环境试跑。
@@ -85,5 +88,6 @@ uv run invoke playlist --force             # 忽略缓存强制重抓
 | `uv.lock` | 是 | 依赖锁，保证换主机后 `uv run` 装到同一套版本 |
 | `~/.local/share/1001-zoomquiet-io/assets/` | 否（仓库外） | 待发布的 `index.html` / `index.twopi.html` / `index.sfdp.html` |
 
-缓存存在且未指定 `--latest` 时直接复用；`--force` 或 `--latest N` 会重新抓取并与旧缓存
-合并（旧条目优先，仅补充未见过的视频 ID），因此增量抓取不会丢掉历史夜号映射。
+缓存 7 天内直接复用；超过 `max_age`（默认 7 天，`--max-age` 可调）或
+`--force` / `--latest N` 会重新抓取并与旧缓存合并（旧条目优先，仅补充未见过的
+视频 ID），因此增量抓取不会丢掉历史夜号映射。
