@@ -5,7 +5,8 @@
 #   ./publish.sh --dry-run    # 只构建 + 暂存 + 预览将要部署的差异, 不发布
 #   ./publish.sh --help       # 用法
 #
-# 环境变量: ASSET_DIR(资产目录, 默认仓内 publish/)、WRANGLER_CONFIG、TOKEN_FILE、SITE
+# 环境变量: ASSET_DIR(资产目录, 默认 $XDG_DATA_HOME/1001-zoomquiet-io/assets, 必须在仓库外)、
+#           WRANGLER_CONFIG、TOKEN_FILE、SITE
 #
 # 依赖: graphviz(dot/twopi/sfdp)、uv、npx(wrangler, 仅发布时需要)
 # 凭据: $CLOUDFLARE_API_TOKEN, 或 ~/.cloudflare/cf10la-deploy.token
@@ -14,14 +15,14 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE"
 
-ASSET_DIR="${ASSET_DIR:-$HERE/publish}"
+ASSET_DIR="${ASSET_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/1001-zoomquiet-io/assets}"
 WRANGLER_CONFIG="${WRANGLER_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/1001-zoomquiet-io/wrangler.jsonc}"
 TOKEN_FILE="${TOKEN_FILE:-$HOME/.cloudflare/cf10la-deploy.token}"
 SITE="${SITE:-https://1001.zoomquiet.io}"
 
 DRY_RUN=0
 usage() {
-  sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -40,6 +41,13 @@ for _tool in dot twopi sfdp uv; do
   command -v "$_tool" >/dev/null 2>&1 || { echo "缺少命令: $_tool" >&2; exit 1; }
 done
 
+# 资产目录必须在仓库外: 否则 wrangler 会把仓内产物当资产上传, 也易误提交
+_assets_abs="$(realpath -m "$ASSET_DIR")"
+case "$_assets_abs" in
+  "$HERE"|"$HERE"/*)
+    echo "资产目录必须在仓库外: $_assets_abs" >&2; exit 1 ;;
+esac
+
 # 1) 构建: 主图(dot) + 两个变体
 say "构建图谱 (dot / twopi / sfdp)"
 uv run invoke exp
@@ -53,14 +61,6 @@ rm -f "$ASSET_DIR"/*.html
 cp _jpg/index.svg.html   "$ASSET_DIR/index.html"
 cp _jpg/index.twopi.html "$ASSET_DIR/index.twopi.html"
 cp _jpg/index.sfdp.html  "$ASSET_DIR/index.sfdp.html"
-
-case "$ASSET_DIR" in
-  "$HERE"/*)
-    # 资产目录在仓库内: 必须已被 .gitignore 覆盖, 否则产物会被误提交
-    git check-ignore -q "$ASSET_DIR" || {
-      echo "资产目录在仓库内但未被 .gitignore 覆盖: $ASSET_DIR" >&2; exit 1; }
-    ;;
-esac
 
 # 3) 预览: 本地产物 vs 线上现状 (只读, 不改线上)
 say "预览将要部署的内容"
@@ -83,6 +83,11 @@ fi
 # 4) 发布
 command -v npx >/dev/null 2>&1 || { echo "缺少命令: npx (发布需要)" >&2; exit 1; }
 [ -f "$WRANGLER_CONFIG" ] || { echo "缺少 wrangler 配置: $WRANGLER_CONFIG" >&2; exit 1; }
+_cfg_assets="$(sed -n 's/.*"directory"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$WRANGLER_CONFIG" | head -n1)"
+if [ -n "$_cfg_assets" ] && [ "$_cfg_assets" != "$_assets_abs" ]; then
+  echo "wrangler 配置的 assets.directory 与 ASSET_DIR 不一致: $_cfg_assets vs $_assets_abs" >&2
+  exit 1
+fi
 say "wrangler deploy"
 export CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-$(cat "$TOKEN_FILE")}"
 npx -y wrangler deploy --config "$WRANGLER_CONFIG"
