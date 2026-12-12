@@ -604,3 +604,33 @@ ch0798 [label="第798夜",fillcolor="#586E75"
     ,URL="https://youtu.be/n3h3fSA3ets#"];
     ch0798a [label="桑闻妻语昏厥 五日不食 哭吟一月 复携宝三赴云山 公主劝寻瓦格岛"];
     {ch0798,ch0797a}->ch0798a;
+
+ch0798->ch0799;
+ch0799 [label="第799夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/i5bZ4dnpQIU#"];
+    ch0799a [label="公主怜哈桑 小妹泣求诸姊助 居宫一年泪不干 焚香召叔父阿卜杜·古杜斯 乘象而至"];
+    {ch0799,ch0798a}->ch0799a;
+
+ch0799->ch0800;
+ch0800 [label="第800夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/F5oUsyYUL2Q#"];
+    ch0800a [label="叔父叹瓦格岛七峡七海七山难至 慈悯携哈桑乘神象三日 抵蓝石山洞 授神马与书 嘱候黑肤长老艾卜·鲁维士"];
+    {ch0800,ch0799a}->ch0800a;
+
+ch0800->ch0801;
+ch0801 [label="第801夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/DXJDg2WErHc#"];
+    ch0801a [label="哈桑誓死不还 吟诗明志 叔父付书上神马 飞十日群马围之 抵山洞 神马自入 哈桑独候洞外"];
+    {ch0801,ch0800a}->ch0801a;
+
+ch0801->ch0802;
+ch0802 [label="第802夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/wk0DXPXPf04#"];
+    ch0802a [label="立五日 果见黑肤老翁 献书再候五日 第六日白袍长老引入 见四长老 陈历险 长老怜之"];
+    {ch0802,ch0801a}->ch0802a;
+
+ch0802->ch0803;
+ch0803 [label="第803夜",fillcolor="#586E75"
+    ,URL="https://youtu.be/suo4_KN7nCo#"];
+    ch0803a [label="艾卜·鲁维士乃古杜斯胞兄 修书赠香袋 唤飞魔戴赫尼什负之 戒闻天使赞颂勿应 至樟脑白地 独行十日谒哈苏尼王 王遣船赴瓦格岛 嘱匿椅下执女兵求援"];
+    {ch0803,ch0802a}->ch0803a;
