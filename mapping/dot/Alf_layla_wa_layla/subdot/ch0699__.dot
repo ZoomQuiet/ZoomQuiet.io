@@ -637,31 +637,31 @@ ch0803 [label="第803夜",fillcolor="#586E75"
 
 ch0803->ch0804;
 ch0804 [label="第804夜",fillcolor="#586E75"
-    ,URL="#"];
+    ,URL="https://youtu.be/Bj80BVoyTYE#"];
     ch0804a [label="王嘱冒称门婿 船至藏椅下 扯女兵衣求援 女兵怜之 赠甲剑 令伪饰候命"];
     {ch0804,ch0803a}->ch0804a;
 
 ch0804->ch0805;
 ch0805 [label="第805夜",fillcolor="#586E75"
-    ,URL="#"];
+    ,URL="https://youtu.be/8QSkxNa0XQ4#"];
     ch0805a [label="女兵乃统帅莎瓦希 貌丑心慈 哈桑陈情 统帅遣散大军 誓助寻妻 述第七岛险途"];
     {ch0805,ch0804a}->ch0805a;
 
 ch0805->ch0806;
 ch0806 [label="第806夜",fillcolor="#586E75"
-    ,URL="#"];
+    ,URL="https://youtu.be/JjlX9iVqSjQ#"];
     ch0806a [label="越鸟岛兽岛妖域至大河 莎瓦希令戴面罩 群女浴河 哈桑辨认 皆非其妻"];
     {ch0806,ch0805a}->ch0806a;
 
 ch0806->ch0807;
 ch0807 [label="第807夜",fillcolor="#586E75"
-    ,URL="#"];
+    ,URL="https://youtu.be/bePqY9E48-8#"];
     ch0807a [label="见美女非妻 桑描妻貌 莎瓦希惊知乃女王之女 劝择他女归乡 桑誓不改"];
     {ch0807,ch0806a}->ch0807a;
 
 ch0807->ch0808;
 ch0808 [label="第808夜",fillcolor="#586E75"
-    ,URL="#"];
+    ,URL="https://youtu.be/yeJhQ_Y8TFk#"];
     ch0808a [label="桑誓死寻妻 莎瓦希感其诚 入宫见女王努尔胡达 告以异乡男子 女王追问"];
     {ch0808,ch0807a}->ch0808a;
 
